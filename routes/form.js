@@ -10,6 +10,7 @@ const Row = require("../models/Row");
 const Section = require("../models/Section");
 const Tab = require("../models/Tab");
 const formFileCreateService = require("../services/formDownloadService");
+const formServices = require("../services/formServices");
 
 router.post("/", async function (req, res, next) {
     const form = new Form({
@@ -123,6 +124,51 @@ router.post("/findByProjectId", async function (req, res, next) {
     }
 });
 
+router.post("/elements/:id", async function (req, res, next) {
+    const id = req.params.id;
+
+    try {
+        let rowList = [];
+        let sectionList = [];
+        let elementList = [];
+
+        rowList = await Row.find({
+            formId: id
+        });
+
+        for (let index = 0; index < rowList.length; index++) {
+            const row = rowList[index];
+            const sectionListByRowId = await Section.find({
+                rowId: row.id,
+                formId: id,
+            });
+            sectionList = sectionList.concat(sectionListByRowId);
+        }
+
+        for (let i = 0; i < sectionList.length; i++) {
+            const section = sectionList[i];
+            const elementListBySectionId = await Element.find({
+                sectionId: section.id,
+                formId: id,
+            });
+            elementList = elementList.concat(elementListBySectionId);
+            console.log(elementList);
+        }
+
+
+        res.json({
+            data: {
+                elementList: elementList
+            },
+            message: "Success",
+        });
+    } catch (err) {
+        res.json({
+            message: err || "Unsuccess "
+        });
+    }
+});
+
 router.post("/id", async function (req, res, next) {
     const form = new Form({
       id: req.body.id,
@@ -197,7 +243,7 @@ router.post("/create", async function (req, res, next) {
     const form = new Form({
       id: req.body.id,
       projectId: req.body.projectId,
-      groupId: req.body.groupId,
+      groupId: req.body.groupId, 
       name: req.body.name,
       type: req.body.type,
       modalAttribute: req.body.modalAttribute,
@@ -210,6 +256,7 @@ router.post("/create", async function (req, res, next) {
     });
 
     try {
+        await formServices.saveForm(form);
         const savedForm = await form.save();
         res.json({
             data: savedForm,
@@ -224,6 +271,7 @@ router.post("/create", async function (req, res, next) {
 
 router.post("/update", async function (req, res, next) {
     try {
+        await formServices.updateForm(req.body);
         const updatedFormBody = req.body
         updatedFormBody.lastUpdatedTime = helper.getTimestamp();
 
@@ -265,6 +313,9 @@ router.delete("/delete/:id", async function (req, res, next) {
         const deletedTabs = await Tab.deleteMany({
             formId: id
         });
+
+        await formServices.deleteForm(id);
+
         res.json({
             data: deletedForm,
             message: "Success"
