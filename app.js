@@ -20,6 +20,7 @@ var tabRouter = require('./routes/tab');
 var protoTypeRouter = require('./routes/prototype');
 var templateRouter = require('./routes/template');
 var uploadRouter = require('./routes/upload');
+var carouselRouter = require('./routes/carousel');
 
 var app = express();
 
@@ -57,6 +58,7 @@ app.use("/tabs", tabRouter);
 app.use("/protoType", protoTypeRouter);
 app.use("/template", templateRouter);
 app.use("/upload", uploadRouter);
+app.use("/carousel", carouselRouter);
 
 
 // catch 404 and forward to error handler
