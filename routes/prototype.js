@@ -6,6 +6,7 @@ const Row = require("../models/Row");
 const Section = require("../models/Section");
 const Tab = require("../models/Tab");
 const Project = require("../models/Project");
+const prototypeSerivce = require("../services/prototypeService");
 var router = express.Router();
 
 router.post("/get", async function(req, res, next) {
@@ -90,6 +91,7 @@ router.post("/create", async function(req, res, next) {
     });
 
     try {
+        await prototypeSerivce.saveProtoType(protoType);
         const savedProtoType = await protoType.save();
         res.json({ data: savedProtoType, message: "Success" });
     } catch (err) {
