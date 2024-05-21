@@ -28,28 +28,44 @@ router.post("/auth", async function (req, res, next) {
       return;
     }
 
-    let project = new Project({
-      id: data[0].project_id,
-      name: data[0].project_name,
-      documentUrl: data[0].project_document_url,
-    });
 
-    let form = new Form({
-      id: data[0].form_id,
-      projectId: data[0].project_id,
-      name: data[0].form_name,
-      type: "form",
-      status: true,
-      saveAs:"user",
-      createBy:"user",
-      groupId:""
-    });
+    for (let i = 0; i < data.length; i++) {
+      let searchedProject = await Project.findOne({ id: data[i].project_id });
 
-    let searchedProject = await Project.findOne({ id: project.id });
+      if(searchedProject === undefined || searchedProject === null) {
+        let project = new Project({
+          id: data[i].project_id,
+          name: data[i].project_name,
+          documentUrl: data[i].project_document_url,
+        });
+        searchedProject = await project.save();
+      }
 
-    if (searchedProject === undefined || searchedProject === null) {
-      searchedProject = await project.save();
+      let searchForm = await Form.findOne({ id: data[i].form_id });
+      if(searchForm === undefined || searchForm === null) {
+        let form = new Form({
+          id: data[i].form_id,
+          projectId: data[i].project_id,
+          name: data[i].form_name,
+          type: "form",
+          status: true,
+          saveAs:"user",
+          createBy:"user",
+          groupId:""
+        });
 
+        form.projectId = searchedProject.id;
+        form.name = form.name !== "" ? form.name : "Form";
+        searchForm = await form.save();
+      }
+
+    }
+
+    
+
+    
+
+    
       // let templateList = await Template.find(); //get all template List
       // if (!(templateList === undefined || templateList === null)) {
 
@@ -102,19 +118,11 @@ router.post("/auth", async function (req, res, next) {
       //     //save content login form -- end
 
       // }
-    }
-
-    let searchForm = await Form.findOne({ id: form.id });
-    if (searchForm === undefined || searchForm === null) {
-      form.projectId = searchedProject.id;
-      form.name = form.name !== "" ? form.name : "Form";
-      searchForm = await form.save();
-    }
-
+    
     const authUser = {
       userName: data[0].username,
-      selectedProjectId: searchedProject.id,
-      selectedFormId: searchForm.id,
+      selectedProjectId: data[0].project_id,
+      selectedFormId: data[0].form_id,
       authToken: "",
       userRoleId: data[0].user_role,
     };
