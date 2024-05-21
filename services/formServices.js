@@ -12,7 +12,7 @@ async function saveForm(form) {
 
         return { success: true };
     } catch (error) {
-        console.error("Error saving prototype:", error);
+        console.error("Error saving form:", error);
         return { success: false, error: error?.message };
     }
 }
@@ -26,7 +26,7 @@ async function deleteForm(id) {
 
         return { success: true };
     } catch (error) {
-        console.error("Error saving prototype:", error);
+        console.error("Error delete form:", error);
         return { success: false, error: error?.message };
     }
 }
