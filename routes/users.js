@@ -23,12 +23,17 @@ router.post("/auth", async function (req, res, next) {
       return;
     }
 
-    if (data && data[0].token_id != req.body.token) {
-      res.json({ data: null, message: "Not valid login2" });
-      return;
-    }
+    for (let i = 0; i < data.length; i++) {
+      if (data && data[i].token_id == req.body.token) {
+        break;
+      }
+      if(i==data.length-1){
+        res.json({ data: null, message: "Not valid login2" });
+        return;
+      } 
+    }  
 
-
+//y
     for (let i = 0; i < data.length; i++) {
       let searchedProject = await Project.findOne({ id: data[i].project_id });
 
